@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreoFlow — Admin Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              bg: '#0b0b10',
+              surface: '#12121a',
+              card: '#161622',
+              border: '#242436',
+              pink: '#ff3b5c',
+              orange: '#ff5a3c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0b10;
+      color: #f4f4f8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .gradient-btn {
+      background: linear-gradient(135deg, #ff3b5c 0%, #ff5a3c 100%);
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+    }
+    .gradient-btn:hover {
+      opacity: 0.94;
+      box-shadow: 0 8px 24px rgba(255, 59, 92, 0.3);
+    }
+    .gradient-btn:active {
+      transform: scale(0.98);
+    }
+    .glass-nav {
+      background: rgba(18, 18, 26, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0b10; }
+    ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff3b5c; }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0b10] text-white antialiased selection:bg-[#ff3b5c]/30 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Brief Details Modal -->
+  <div id="brief-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#12121a] border border-[#242436] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-4 p-6 border-b border-[#242436]">
+        <div>
+          <span id="brief-modal-plan" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ff3b5c]/15 text-[#ff5a3c] mb-2">Plan</span>
+          <h3 id="brief-modal-title" class="text-xl font-bold text-white">Project Title</h3>
+          <p id="brief-modal-client" class="text-xs text-zinc-400 mt-1">Client Name • Email</p>
+        </div>
+        <button id="brief-modal-close" class="text-zinc-400 hover:text-white p-1.5 rounded-xl bg-[#1a1a28] hover:bg-[#242436] transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-[#0b0b10] border border-[#242436] rounded-xl p-3">
+            <p class="text-[11px] text-zinc-500">Service</p>
+            <p id="brief-modal-service" class="text-xs font-semibold text-white mt-0.5">-</p>
+          </div>
+          <div class="bg-[#0b0b10] border border-[#242436] rounded-xl p-3">
+            <p class="text-[11px] text-zinc-500">Deadline</p>
+            <p id="brief-modal-deadline" class="text-xs font-semibold text-white mt-0.5">-</p>
+          </div>
+          <div class="bg-[#0b0b10] border border-[#242436] rounded-xl p-3 col-span-2 sm:col-span-1">
+            <p class="text-[11px] text-zinc-500">Amount</p>
+            <p id="brief-modal-amount" class="text-xs font-semibold text-emerald-400 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Project Brief & Instructions</p>
+          <div id="brief-modal-text" class="bg-[#0b0b10] border border-[#242436] rounded-xl p-4 text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Raw Footage Link</p>
+            <a id="brief-modal-raw" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 text-xs font-medium text-[#ff5a3c] hover:underline break-all">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Open Raw Footage</span>
+            </a>
+            <p id="brief-modal-raw-empty" class="text-xs text-zinc-500">No link provided</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Internal Admin Note</p>
+            <p id="brief-modal-note" class="text-xs text-zinc-300 bg-[#0b0b10] border border-[#242436] rounded-lg px-3 py-2">No notes yet</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-[#242436] flex justify-end">
+        <button id="brief-modal-ok" class="gradient-btn text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual Order Modal -->
+  <div id="add-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#12121a] border border-[#242436] rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl fade-in">
+      <div class="flex items-center justify-between p-6 border-b border-[#242436]">
+        <div>
+          <h3 class="text-lg font-bold text-white">Add Manual Order / Client Note</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Create an order directly in the dashboard (WhatsApp/DM leads).</p>
+        </div>
+        <button id="add-order-close" class="text-zinc-400 hover:text-white p-1.5 rounded-xl bg-[#1a1a28] hover:bg-[#242436]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="manual-order-form" class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Client Name *</label>
+            <input id="m-client-name" type="text" required placeholder="e.g. Aarav Sharma"
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Client Email *</label>
+            <input id="m-client-email" type="email" required placeholder="aarav@brand.in"
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Project Title *</label>
+          <input id="m-title" type="text" required placeholder="e.g. Instagram Launch Reel Pack"
+            class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Plan</label>
+            <select id="m-plan" class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+              <option value="Spark">Spark (₹2,999)</option>
+              <option value="Flow">Flow (₹7,999)</option>
+              <option value="Studio">Studio (₹15,999)</option>
+              <option value="One-Off">One-Off (₹999)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Status</label>
+            <select id="m-status" class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+              <option value="Queued">Queued</option>
+              <option value="Editing">Editing</option>
+              <option value="In Review">In Review</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Payment</label>
+            <select id="m-payment" class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Raw Footage Link</label>
+            <input id="m-assets" type="url" placeholder="https://drive.google.com/..."
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Target Deadline</label>
+            <input id="m-deadline" type="date"
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none [color-scheme:dark]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Project Brief / Note</label>
+          <textarea id="m-brief" rows="3" placeholder="Client requirements, reference links, or internal notes..."
+            class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-y"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="add-order-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white bg-[#1a1a28] border border-[#242436]">Cancel</button>
+          <button type="submit" class="gradient-btn text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================= -->
+  <!-- 1. ADMIN LOGIN VIEW       -->
+  <!-- ========================= -->
+  <section id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-[#ff3b5c]/15 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-[#ff5a3c]/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-md z-10 fade-in">
+      <div class="text-center mb-8">
+        <a href="https://creoflow.in" class="inline-flex items-center gap-1 text-3xl font-extrabold tracking-tight">
+          Creo<span class="bg-gradient-to-r from-[#ff3b5c] to-[#ff5a3c] bg-clip-text text-transparent">Flow</span>
+        </a>
+        <div class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#ff3b5c]/10 text-[#ff5a3c] border border-[#ff3b5c]/25">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          Admin Dashboard
+        </div>
+        <p class="text-sm text-zinc-400 mt-3">Manage client orders, delivery links, and payment statuses.</p>
+      </div>
+
+      <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <form id="admin-login-form" class="space-y-4">
+          <div>
+            <label for="admin-email" class="block text-xs font-medium text-zinc-300 mb-1.5">Admin Email</label>
+            <input id="admin-email" type="email" required placeholder="admin@creoflow.in"
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] focus:ring-1 focus:ring-[#ff3b5c] rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+          <div>
+            <label for="admin-password" class="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+            <input id="admin-password" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] focus:ring-1 focus:ring-[#ff3b5c] rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+
+          <p id="login-error" class="hidden text-xs text-[#ff3b5c] bg-[#ff3b5c]/10 border border-[#ff3b5c]/25 rounded-lg px-3 py-2"></p>
+
+          <button id="login-submit-btn" type="submit" class="w-full gradient-btn text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+            <span>Sign In to Admin Panel</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="relative my-4">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-[#242436]"></div></div>
+          <div class="relative flex justify-center text-xs"><span class="bg-[#12121a] px-3 text-zinc-500">or</span></div>
+        </div>
+        <button id="admin-google-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-[#1a1a28] hover:bg-[#242436] border border-[#2f2f46] text-sm font-semibold text-white flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3-5.2 3-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1v3.1C3 21.3 7.2 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1C.4 8.3 0 10.1 0 12s.4 3.7 1 5.3l4.1-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.2 0 3 2.7 1 6.7l4.1 3.1c1-2.9 3.7-5 6.9-5z"/></svg>
+          <span>Sign In with Google</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= -->
+  <!-- 2. ADMIN DASHBOARD VIEW   -->
+  <!-- ========================= -->
+  <div id="dashboard-view" class="hidden min-h-screen flex-1 flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-[#242436]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <a href="https://creoflow.in" class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            Creo<span class="bg-gradient-to-r from-[#ff3b5c] to-[#ff5a3c] bg-clip-text text-transparent">Flow</span>
+          </a>
+          <span id="mode-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Demo Mode
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="admin-currency-btn" type="button" class="text-xs font-semibold text-zinc-200 bg-[#161622] hover:bg-[#222233] border border-[#242436] px-3 py-2 rounded-xl transition">INR (₹)</button>
+          <button id="open-add-order-btn" class="gradient-btn text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Add Order</span>
+          </button>
+          <button id="logout-btn" title="Logout" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white bg-[#161622] hover:bg-[#222233] border border-[#242436] px-3 py-2 rounded-xl transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <!-- Page Title -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Orders Management</h1>
+          <p class="text-sm text-zinc-400 mt-1">Update project stages, payment statuses, and send final delivery links to clients.</p>
+        </div>
+        <p id="sync-status" class="text-xs text-zinc-500 inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Ready
+        </p>
+      </div>
+
+      <!-- Summary Stats Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-zinc-400">Total Orders</span>
+            <div class="w-8 h-8 rounded-lg bg-[#ff3b5c]/10 text-[#ff3b5c] flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+        </div>
+
+        <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-zinc-400">Queued</span>
+            <div class="w-8 h-8 rounded-lg bg-zinc-500/15 text-zinc-300 flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-queued" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+        </div>
+
+        <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-zinc-400">In Progress</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="clapperboard" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-progress" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Editing / In Review</p>
+        </div>
+
+        <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-zinc-400">Delivered</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-delivered" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+        </div>
+      </div>
+
+      <!-- Search & Filters Bar -->
+      <div class="bg-[#12121a] border border-[#242436] rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="Search by client name, email, or project title..."
+            class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none" />
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <select id="filter-status" class="bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-xs text-zinc-200 outline-none">
+            <option value="all">All Statuses</option>
+            <option value="Queued">Queued</option>
+            <option value="Editing">Editing</option>
+            <option value="In Review">In Review</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+          <select id="filter-payment" class="bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-xs text-zinc-200 outline-none">
+            <option value="all">All Payments</option>
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+          </select>
+          <select id="filter-plan" class="bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2.5 text-xs text-zinc-200 outline-none">
+            <option value="all">All Plans</option>
+            <option value="Spark">Spark</option>
+            <option value="Flow">Flow</option>
+            <option value="Studio">Studio</option>
+            <option value="One-Off">One-Off</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Orders Container -->
+      <div id="orders-empty" class="hidden bg-[#12121a] border border-dashed border-[#2c2c42] rounded-2xl p-12 text-center">
+        <i data-lucide="inbox" class="w-8 h-8 text-zinc-500 mx-auto mb-3"></i>
+        <h3 class="text-base font-bold text-white">No matching orders found</h3>
+        <p class="text-sm text-zinc-400 mt-1">Try clearing your filters or click "Add Order" to create a new client order.</p>
+      </div>
+
+      <div id="orders-container" class="space-y-4"></div>
+    </main>
+
+    <footer class="border-t border-[#242436] py-5 px-4 text-center text-xs text-zinc-500">
+      © 2026 <a href="https://creoflow.in" class="text-zinc-300 hover:text-[#ff3b5c] transition">creoflow.in</a> — Admin Control Panel.
+    </footer>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      collectionGroup,
+      doc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURATION: Replace with your own Firebase project credentials before
+    // uploading admin.html to GitHub Pages (creoflowagency/creoflow.in).
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'creoflow-portal';
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyBhxIrqkJ2FTvsitOtIY7cK2iXp4SggIFw",
+  authDomain: "creoflow-e11bf.firebaseapp.com",
+  databaseURL: "https://creoflow-e11bf-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "creoflow-e11bf",
+  storageBucket: "creoflow-e11bf.firebasestorage.app",
+  messagingSenderId: "675292468642",
+  appId: "1:675292468642:web:66c21da12c3a56418c0efb",
+  measurementId: "G-P9NHN6DTWF"
+};
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : defaultFirebaseConfig;
+
+    const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY";
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    if (isFirebaseConfigured) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (e) {
+        console.warn("Firebase init skipped:", e);
+      }
+    }
+
+    // Plan Pricing Map
+    const PLAN_PRICES = {
+      "Spark": 2999,
+      "Flow": 7999,
+      "Studio": 15999,
+      "One-Off": 999
+    };
+
+    // App State
+    let isDemoMode = false;
+    let currentOrders = [];
+    let unsubscribeOrders = null;
+
+    // Sample Orders for Demo Mode
+    const SAMPLE_ORDERS = [
+      {
+        id: 'demo-1',
+        docPath: null,
+        clientName: 'Rohan Verma',
+        clientEmail: 'rohan@vermafit.in',
+        plan: 'Flow',
+        title: '30-Day Transformation Reel',
+        serviceType: 'Short-form Video / Reel',
+        status: 'Editing',
+        paymentStatus: 'Paid',
+        amount: 7999,
+        deadline: '2026-12-21',
+        submittedDate: '17 Dec 2026',
+        assetsLink: 'https://drive.google.com/drive/folders/example-raw-1',
+        deliveryLink: '',
+        brief: 'Fast-paced cuts synced to upbeat trap beat. Bold white/yellow captions in the center, highlight "Day 1 vs Day 30" hook in the first 2 seconds.',
+        adminNote: 'Audio synced, working on motion captions.'
+      },
+      {
+        id: 'demo-2',
+        docPath: null,
+        clientName: 'Ananya Mehta',
+        clientEmail: 'ananya@glowstudio.co',
+        plan: 'Studio',
+        title: 'Winter Skincare Launch Carousel',
+        serviceType: 'Social Graphics',
+        status: 'Queued',
+        paymentStatus: 'Pending',
+        amount: 15999,
+        deadline: '2026-12-22',
+        submittedDate: '18 Dec 2026',
+        assetsLink: 'https://drive.google.com/drive/folders/example-raw-2',
+        deliveryLink: '',
+        brief: '6-slide Instagram carousel with minimal luxury aesthetic. Include product shots from the Drive folder and CTA slide for WhatsApp bookings.',
+        adminNote: 'Waiting for payment confirmation before starting.'
+      },
+      {
+        id: 'demo-3',
+        docPath: null,
+        clientName: 'Kabir Malhotra',
+        clientEmail: 'kabir@techpulse.in',
+        plan: 'Spark',
+        title: 'YouTube Tech Review Thumbnail + Edit',
+        serviceType: 'Long-form YouTube Edit',
+        status: 'In Review',
+        paymentStatus: 'Paid',
+        amount: 2999,
+        deadline: '2026-12-20',
+        submittedDate: '15 Dec 2026',
+        assetsLink: 'https://drive.google.com/drive/folders/example-raw-3',
+        deliveryLink: 'https://drive.google.com/file/d/example-v1-draft/view',
+        brief: 'Trim dead air, add clean lower thirds for specs, and background lo-fi music at -24dB. Keep pacing crisp for retention.',
+        adminNote: 'First draft sent on WhatsApp, awaiting feedback.'
+      },
+      {
+        id: 'demo-4',
+        docPath: null,
+        clientName: 'Priya Nair',
+        clientEmail: 'priya@nairbakery.in',
+        plan: 'One-Off',
+        title: 'Christmas Special Promo Reel',
+        serviceType: 'Short-form Video / Reel',
+        status: 'Delivered',
+        paymentStatus: 'Paid',
+        amount: 999,
+        deadline: '2026-12-16',
+        submittedDate: '12 Dec 2026',
+        assetsLink: 'https://drive.google.com/drive/folders/example-raw-4',
+        deliveryLink: 'https://drive.google.com/file/d/example-final-delivery/view',
+        brief: 'Warm festive color grade, cozy Christmas instrumental, end screen with bakery address and pre-order phone number.',
+        adminNote: 'Client approved final cut!'
+      }
+    ];
+
+    // DOM Elements
+    const loginView = document.getElementById('login-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const adminLoginForm = document.getElementById('admin-login-form');
+    const demoModeBtn = document.getElementById('demo-mode-btn');
+    const loginError = document.getElementById('login-error');
+    const logoutBtn = document.getElementById('logout-btn');
+    const modeBadge = document.getElementById('mode-badge');
+    const syncStatus = document.getElementById('sync-status');
+
+    const searchInput = document.getElementById('search-input');
+    const filterStatus = document.getElementById('filter-status');
+    const filterPayment = document.getElementById('filter-payment');
+    const filterPlan = document.getElementById('filter-plan');
+
+    // Escape HTML
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Toast Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const isErr = type === 'error';
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-xl fade-in ${
+        isErr
+          ? 'bg-[#231217] border-[#ff3b5c]/40 text-[#ff8fa3]'
+          : 'bg-[#121f1a] border-emerald-500/30 text-emerald-300'
+      }`;
+      el.innerHTML = `
+        <i data-lucide="${isErr ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Enter Demo Mode
+    demoModeBtn.addEventListener('click', () => {
+      isDemoMode = true;
+      currentOrders = SAMPLE_ORDERS.map(o => ({ ...o }));
+      modeBadge.textContent = 'Demo Mode';
+      modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      syncStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> In-memory preview (changes not saved to cloud)';
+      loginView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      renderDashboard();
+      showToast('Entered Demo Mode with sample CreoFlow orders.');
+    });
+
+    // Firebase Login
+    adminLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+
+      if (!isFirebaseConfigured || !auth) {
+        loginError.textContent = 'Firebase is not configured yet. Paste your Firebase credentials in admin.html or click "Enter Demo / Preview Mode" below.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Signing in...';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast('Signed in to CreoFlow Admin!');
+      } catch (err) {
+        loginError.textContent = 'Invalid admin email or password. Try again or use Demo Mode.';
+        loginError.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'Sign In to Admin Panel';
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', async () => {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+      if (!isDemoMode && auth) {
+        try { await signOut(auth); } catch (e) { console.warn(e); }
+      }
+      isDemoMode = false;
+      dashboardView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      showToast('Logged out successfully.');
+    });
+
+    // Listen to Firebase Auth State
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user && !isDemoMode) {
+          modeBadge.textContent = 'Live Firebase';
+          modeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          syncStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Firestore Sync';
+          loginView.classList.add('hidden');
+          dashboardView.classList.remove('hidden');
+          subscribeToAllProjects();
+        }
+      });
+    }
+
+    // Subscribe to all client projects via Firestore collectionGroup
+    function subscribeToAllProjects() {
+      if (!db) return;
+      if (unsubscribeOrders) unsubscribeOrders();
+
+      const q = collectionGroup(db, 'projects');
+      unsubscribeOrders = onSnapshot(
+        q,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            items.push({
+              id: docSnap.id,
+              docPath: docSnap.ref.path,
+              clientName: data.clientName || data.userName || 'Client',
+              clientEmail: data.clientEmail || data.userEmail || data.userId || 'N/A',
+              ...data
+            });
+          });
+          items.sort((a, b) => {
+            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAtMs || 0);
+            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAtMs || 0);
+            return tB - tA;
+          });
+          currentOrders = items;
+          renderDashboard();
+        },
+        (err) => {
+          console.error('Firestore read error:', err);
+          showToast('Firestore permissions error. Check your rules or use Demo Mode.', 'error');
+        }
+      );
+    }
+
+    // Update Summary Stats
+    function updateStats() {
+      const total = currentOrders.length;
+      const queued = currentOrders.filter(o => o.status === 'Queued').length;
+      const inProgress = currentOrders.filter(o => o.status === 'Editing' || o.status === 'In Review').length;
+      const delivered = currentOrders.filter(o => o.status === 'Delivered').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-queued').textContent = queued;
+      document.getElementById('stat-progress').textContent = inProgress;
+      document.getElementById('stat-delivered').textContent = delivered;
+    }
+
+    // Render Orders List
+    function renderDashboard() {
+      updateStats();
+
+      const query = searchInput.value.trim().toLowerCase();
+      const sFilter = filterStatus.value;
+      const pFilter = filterPayment.value;
+      const plFilter = filterPlan.value;
+
+      const filtered = currentOrders.filter(o => {
+        const matchQuery = !query ||
+          (o.clientName || '').toLowerCase().includes(query) ||
+          (o.clientEmail || '').toLowerCase().includes(query) ||
+          (o.title || '').toLowerCase().includes(query);
+        const matchStatus = sFilter === 'all' || o.status === sFilter;
+        const matchPay = pFilter === 'all' || o.paymentStatus === pFilter;
+        const matchPlan = plFilter === 'all' || o.plan === plFilter;
+        return matchQuery && matchStatus && matchPay && matchPlan;
+      });
+
+      const container = document.getElementById('orders-container');
+      const emptyEl = document.getElementById('orders-empty');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.innerHTML = filtered.map(order => {
+        const statusColor = {
+          'Queued': 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
+          'Editing': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          'In Review': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          'Delivered': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        }[order.status] || 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30';
+
+        return `
+          <div class="bg-[#12121a] border border-[#242436] hover:border-[#34344e] rounded-2xl p-5 transition space-y-4">
+            <!-- Top Row -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${statusColor}">
+                    ${escapeHtml(order.status || 'Queued')}
+                  </span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ff3b5c]/15 text-[#ff5a3c]">
+                    ${escapeHtml(order.plan || 'Spark')}
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#1a1a28] text-zinc-300">
+                    ${escapeHtml(order.serviceType || 'Project')}
+                  </span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(order.title)}</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">
+                  <span class="text-zinc-200 font-medium">${escapeHtml(order.clientName || 'Client')}</span>
+                  • ${escapeHtml(order.clientEmail || '')}
+                  ${order.deadline ? `• Due: <span class="text-zinc-300">${escapeHtml(order.deadline)}</span>` : ''}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${order.assetsLink ? `
+                  <a href="${escapeHtml(order.assetsLink)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 hover:text-white bg-[#1a1a28] hover:bg-[#242436] border border-[#2a2a3f] px-3 py-2 rounded-xl transition">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#ff5a3c]"></i>
+                    Raw Footage
+                  </a>
+                ` : ''}
+                <button onclick="openBriefModal('${escapeHtml(order.id)}')"
+                  class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 hover:text-white bg-[#1a1a28] hover:bg-[#242436] border border-[#2a2a3f] px-3 py-2 rounded-xl transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  View Brief
+                </button>
+              </div>
+            </div>
+
+            <!-- Editable Controls Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-4 border-t border-[#242436] items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Order Status</label>
+                <select id="status-${escapeHtml(order.id)}" class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                  ${['Queued', 'Editing', 'In Review', 'Delivered'].map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Payment Status</label>
+                <select id="payment-${escapeHtml(order.id)}" class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                  <option value="Pending" ${order.paymentStatus !== 'Paid' ? 'selected' : ''}>Pending</option>
+                  <option value="Paid" ${order.paymentStatus === 'Paid' ? 'selected' : ''}>Paid</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-6">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Final Delivery Link (Google Drive / Frame.io)</label>
+                <input id="delivery-${escapeHtml(order.id)}" type="url" value="${escapeHtml(order.deliveryLink || '')}" placeholder="https://drive.google.com/file/d/..."
+                  class="w-full bg-[#0b0b10] border border-[#242436] focus:border-[#ff3b5c] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-2">
+                <button onclick="saveOrderUpdate('${escapeHtml(order.id)}')"
+                  class="w-full gradient-btn text-white text-xs font-semibold py-2 px-4 rounded-xl inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                  Save / Update
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Save / Update Order
+    window.saveOrderUpdate = async function (orderId) {
+      const order = currentOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const newStatus = document.getElementById(`status-${orderId}`).value;
+      const newPayment = document.getElementById(`payment-${orderId}`).value;
+      const newDelivery = document.getElementById(`delivery-${orderId}`).value.trim();
+
+      if (isDemoMode || !db || !order.docPath) {
+        order.status = newStatus;
+        order.paymentStatus = newPayment;
+        order.deliveryLink = newDelivery;
+        renderDashboard();
+        showToast(`Updated "${order.title}" (Demo Mode).`);
+        return;
+      }
+
+      try {
+        const ref = doc(db, order.docPath);
+        await updateDoc(ref, {
+          status: newStatus,
+          paymentStatus: newPayment,
+          deliveryLink: newDelivery,
+          updatedAt: serverTimestamp()
+        });
+        showToast(`Saved "${order.title}" to Firestore!`);
+      } catch (err) {
+        console.error('Update error:', err);
+        showToast('Failed to update order in Firestore.', 'error');
+      }
+    };
+
+    // Brief Details Modal
+    window.openBriefModal = function (orderId) {
+      const order = currentOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('brief-modal-plan').textContent = order.plan || 'Spark';
+      document.getElementById('brief-modal-title').textContent = order.title || 'Project';
+      document.getElementById('brief-modal-client').textContent = `${order.clientName || 'Client'} • ${order.clientEmail || ''}`;
+      document.getElementById('brief-modal-service').textContent = order.serviceType || 'Project';
+      document.getElementById('brief-modal-deadline').textContent = order.deadline || 'Not set';
+      document.getElementById('brief-modal-amount').textContent = `₹${Number(order.amount || 0).toLocaleString('en-IN')} (${order.paymentStatus || 'Pending'})`;
+      document.getElementById('brief-modal-text').textContent = order.brief || 'No brief instructions provided.';
+      document.getElementById('brief-modal-note').textContent = order.adminNote || 'No internal notes yet.';
+
+      const rawLink = document.getElementById('brief-modal-raw');
+      const rawEmpty = document.getElementById('brief-modal-raw-empty');
+      if (order.assetsLink) {
+        rawLink.href = order.assetsLink;
+        rawLink.classList.remove('hidden');
+        rawEmpty.classList.add('hidden');
+      } else {
+        rawLink.classList.add('hidden');
+        rawEmpty.classList.remove('hidden');
+      }
+
+      const modal = document.getElementById('brief-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function closeBriefModal() {
+      const modal = document.getElementById('brief-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('brief-modal-close').addEventListener('click', closeBriefModal);
+    document.getElementById('brief-modal-ok').addEventListener('click', closeBriefModal);
+
+    // Manual Order Modal
+    const addOrderModal = document.getElementById('add-order-modal');
+    const manualOrderForm = document.getElementById('manual-order-form');
+
+    document.getElementById('open-add-order-btn').addEventListener('click', () => {
+      const d = new Date();
+      d.setDate(d.getDate() + 5);
+      document.getElementById('m-deadline').value = d.toISOString().split('T')[0];
+      addOrderModal.classList.remove('hidden');
+      addOrderModal.classList.add('flex');
+    });
+
+    function closeAddOrderModal() {
+      addOrderModal.classList.add('hidden');
+      addOrderModal.classList.remove('flex');
+    }
+    document.getElementById('add-order-close').addEventListener('click', closeAddOrderModal);
+    document.getElementById('add-order-cancel').addEventListener('click', closeAddOrderModal);
+
+    manualOrderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const clientName = document.getElementById('m-client-name').value.trim();
+      const clientEmail = document.getElementById('m-client-email').value.trim();
+      const title = document.getElementById('m-title').value.trim();
+      const plan = document.getElementById('m-plan').value;
+      const status = document.getElementById('m-status').value;
+      const paymentStatus = document.getElementById('m-payment').value;
+      const assetsLink = document.getElementById('m-assets').value.trim();
+      const deadline = document.getElementById('m-deadline').value;
+      const brief = document.getElementById('m-brief').value.trim();
+
+      const newOrder = {
+        id: 'manual-' + Date.now(),
+        docPath: null,
+        clientName,
+        clientEmail,
+        title,
+        serviceType: 'Manual Entry',
+        plan,
+        status,
+        paymentStatus,
+        amount: PLAN_PRICES[plan] || 999,
+        assetsLink,
+        deliveryLink: '',
+        deadline,
+        brief,
+        adminNote: 'Added manually by Admin.',
+        submittedDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        createdAtMs: Date.now()
+      };
+
+      if (isDemoMode || !db) {
+        currentOrders.unshift(newOrder);
+        renderDashboard();
+        manualOrderForm.reset();
+        closeAddOrderModal();
+        showToast('Manual order added (Demo Mode).');
+        return;
+      }
+
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'projects');
+        await addDoc(colRef, {
+          ...newOrder,
+          createdAt: serverTimestamp()
+        });
+        manualOrderForm.reset();
+        closeAddOrderModal();
+        showToast('Manual order saved to Firestore!');
+      } catch (err) {
+        console.error('Manual order error:', err);
+        showToast('Could not save manual order.', 'error');
+      }
+    });
+
+    
+    const adminGoogleBtn = document.getElementById('admin-google-btn');
+    if (adminGoogleBtn && auth) {
+      adminGoogleBtn.addEventListener('click', async () => {
+        loginError.classList.add('hidden');
+        try {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await signInWithPopup(auth, provider);
+          showToast('Signed in to Admin with Google!');
+        } catch (err) {
+          loginError.textContent = 'Google sign-in failed. Check Firebase Auth provider settings.';
+          loginError.classList.remove('hidden');
+        }
+      });
+    }
+    let adminCurrency = localStorage.getItem('creoflow_currency') === 'USD' ? 'USD' : 'INR';
+    const adminCurrBtn = document.getElementById('admin-currency-btn');
+    if (adminCurrBtn) {
+      adminCurrBtn.textContent = adminCurrency === 'USD' ? 'USD ($)' : 'INR (₹)';
+      adminCurrBtn.addEventListener('click', () => {
+        adminCurrency = adminCurrency === 'INR' ? 'USD' : 'INR';
+        localStorage.setItem('creoflow_currency', adminCurrency);
+        adminCurrBtn.textContent = adminCurrency === 'USD' ? 'USD ($)' : 'INR (₹)';
+        renderDashboard();
+      });
+    }
+
+    // Filters
+    [searchInput, filterStatus, filterPayment, filterPlan].forEach(el => {
+      el.addEventListener('input', renderDashboard);
+      el.addEventListener('change', renderDashboard);
+    });
+
+    // Initialize Icons
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

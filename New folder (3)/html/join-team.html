@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Become a Team Member — CreoFlow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { background:#0b0b10; color:#f4f4f8; font-family:'Inter',sans-serif; }
+    .gradient-btn { background: linear-gradient(135deg, #ff3b5c 0%, #ff5a3c 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-[#242436] bg-[#12121a]">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-extrabold">Creo<span class="text-[#ff3b5c]">Flow</span></a>
+      <div class="flex items-center gap-3 text-xs">
+        <a href="staff.html" class="text-zinc-300 hover:text-white px-3 py-2 rounded-lg border border-[#242436]">Staff Login</a>
+        <a href="portal.html" class="text-zinc-300 hover:text-white px-3 py-2 rounded-lg border border-[#242436]">Client Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-12">
+    <span class="text-xs font-bold uppercase tracking-widest text-[#ff5a3c]">Salaried Careers</span>
+    <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">Become a Team Member</h1>
+    <p class="text-sm text-zinc-400 mt-2 mb-8">Join CreoFlow's in-house salaried studio team. Applications are saved directly to Firestore <code class="text-zinc-200">team_applications</code> when Firebase is connected.</p>
+
+    <form id="join-form" class="bg-[#12121a] border border-[#242436] rounded-2xl p-6 sm:p-8 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Full Name *</label>
+          <input id="j-name" type="text" required placeholder="Your name" class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Email Address *</label>
+          <input id="j-email" type="email" required placeholder="you@email.com" class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Role *</label>
+          <select id="j-role" class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]">
+            <option value="Video Editor">Video Editor</option>
+            <option value="Graphic Designer">Graphic Designer</option>
+            <option value="Project Manager">Project Manager</option>
+            <option value="Social Media Manager">Social Media Manager</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Expected Monthly Salary (INR)</label>
+          <input id="j-salary" type="number" placeholder="e.g. 25000" class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-zinc-300 mb-1.5">Portfolio / Showreel Link *</label>
+        <input id="j-portfolio" type="url" required placeholder="https://drive.google.com/... or YouTube/Instagram" class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-zinc-300 mb-1.5">Short Note</label>
+        <textarea id="j-note" rows="3" placeholder="Tools you use (CapCut, Premiere, After Effects, Figma, etc.) and shift availability..." class="w-full bg-[#0b0b10] border border-[#242436] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff3b5c]"></textarea>
+      </div>
+
+      <button type="submit" class="w-full gradient-btn text-white font-semibold py-3 rounded-xl text-sm">Submit Application</button>
+      <p id="j-status" class="hidden text-xs text-emerald-400 pt-1"></p>
+    </form>
+  </main>
+
+  <script type="module">
+    import { getFirebaseClients } from "./js/firebase-config.js";
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const form = document.getElementById("join-form");
+    const statusEl = document.getElementById("j-status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById("j-name").value.trim(),
+        email: document.getElementById("j-email").value.trim(),
+        role: document.getElementById("j-role").value,
+        expectedSalaryINR: Number(document.getElementById("j-salary").value) || 0,
+        portfolio: document.getElementById("j-portfolio").value.trim(),
+        note: document.getElementById("j-note").value.trim(),
+        status: "Pending Review",
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        const { db, configured } = getFirebaseClients();
+        if (configured) {
+          await addDoc(collection(db, "team_applications"), payload);
+          statusEl.textContent = "Application submitted to CreoFlow HR!";
+        } else {
+          const apps = JSON.parse(localStorage.getItem("creoflow_team_apps") || "[]");
+          apps.unshift({ ...payload, createdAt: new Date().toISOString() });
+          localStorage.setItem("creoflow_team_apps", JSON.stringify(apps));
+          statusEl.textContent = "Application saved locally (connect Firebase in js/firebase-config.js for cloud storage).";
+        }
+        statusEl.classList.remove("hidden");
+        form.reset();
+      } catch (err) {
+        statusEl.textContent = "Could not submit application. Please try again.";
+        statusEl.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
